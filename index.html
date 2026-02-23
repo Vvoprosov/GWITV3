@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>PyLearn · відео тутори за посиланням</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Fira Code', 'Inter', monospace;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0a0a0a;
+            background-image: 
+                radial-gradient(circle at 20% 30%, #2a2a2a 1px, transparent 1px),
+                radial-gradient(circle at 80% 70%, #2a2a2a 1px, transparent 1px);
+            background-size: 50px 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Яркие цвета Python */
+        :root {
+            --py-blue: #4a9eff;
+            --py-yellow: #ffde5c;
+            --py-dark-blue: #2b5f8a;
+            --py-light-bg: #2b2b2b;
+            --py-card-bg: #1a1a1a;
+            --py-text: #ffffff;
+            --py-accent: #6aa9d9;
+            --py-glow-blue: rgba(74, 158, 255, 0.5);
+            --py-glow-yellow: rgba(255, 222, 92, 0.6);
+        }
+
+        /* плавный загрузочный экран */
+        .splash-screen {
+            position: fixed;
+            inset: 0;
+            background: #0a0a0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            transition: opacity 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+            box-shadow: inset 0 0 200px rgba(0,0,0,0.8);
+        }
+
+        .splash-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 4px solid var(--py-dark-blue);
+            border-top: 4px solid var(--py-yellow);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            filter: drop-shadow(0 0 20px var(--py-glow-yellow));
+        }
+
+        .splash-title {
+            color: var(--py-yellow);
+            font-weight: 700;
+            letter-spacing: 4px;
+            font-size: clamp(1.2rem, 5vw, 1.6rem);
+            text-transform: uppercase;
+            border-right: 3px solid var(--py-blue);
+            padding-right: 8px;
+            animation: blink 1s infinite step-end;
+            text-shadow: 0 0 20px var(--py-blue), 0 0 40px var(--py-yellow);
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes blink { 50% { border-color: var(--py-yellow); } }
+
+        /* навигация */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 1rem 0 2rem;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 1300px;
+        }
+
+        .nav-tab {
+            background: var(--py-card-bg);
+            border: 2px solid var(--py-blue);
+            color: #ddd;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 0 var(--py-dark-blue), 0 0 20px rgba(74, 158, 255, 0.3);
+            letter-spacing: 1px;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .nav-tab:hover {
+            background: var(--py-blue);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 0 var(--py-dark-blue), 0 0 35px var(--py-blue);
+            color: white;
+        }
+
+        .nav-tab.active {
+            background: var(--py-yellow);
+            color: #0a0a0a;
+            border-color: var(--py-dark-blue);
+            box-shadow: 0 4px 0 var(--py-dark-blue), 0 0 40px var(--py-yellow);
+            font-weight: 700;
+        }
+
+        /* контейнеры с плавным переходом */
+        .tab-content {
+            width: 100%;
+            max-width: 1300px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            animation: tabFade 0.5s ease;
+        }
+
+        @keyframes tabFade {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* главный контент */
+        .courses-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .course-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.8rem;
+            justify-content: center;
+            margin-bottom: 0.8rem;
+        }
+
+        /* карточки курсов с шелковыми переходами */
+        .course-card {
+            background: var(--py-card-bg);
+            border: 2px solid var(--py-blue);
+            border-radius: 28px;
+            padding: 1.5rem 1rem 1rem;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 12px 24px -8px rgba(0,0,0,0.8), 0 0 25px rgba(74, 158, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            cursor: pointer;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            animation: cardAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes cardAppear {
+            0% { opacity: 0; transform: scale(0.8) translateY(30px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 222, 92, 0.2), transparent);
+            transition: left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .course-card:hover::before {
+            left: 100%;
+        }
+
+        .course-card:hover {
+            transform: scale(1.03) translateY(-6px);
+            border-color: var(--py-yellow);
+            box-shadow: 0 30px 40px -15px rgba(255, 222, 92, 0.4), 0 0 50px var(--py-yellow);
+        }
+
+        .course-title {
+            color: var(--py-yellow);
+            font-weight: 700;
+            font-size: 1.45rem;
+            text-align: center;
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.3px;
+            text-shadow: 0 2px 3px black, 0 0 20px var(--py-yellow);
+            border-bottom: 2px dashed var(--py-blue);
+            padding-bottom: 0.6rem;
+            transition: all 0.4s ease;
+            word-break: break-word;
+        }
+
+        .course-card:hover .course-title {
+            letter-spacing: 1px;
+            text-shadow: 0 0 30px var(--py-yellow);
+        }
+
+        /* Модальное окно с шелковыми переходами */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 1rem;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal.hiding {
+            display: flex;
+            opacity: 0;
+        }
+
+        .modal-content {
+            background: #0f0f0f;
+            border: 2px solid var(--py-blue);
+            border-radius: 40px;
+            padding: 2rem;
+            max-width: 1200px;
+            width: 100%;
+            height: 90vh;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.9), 0 0 50px var(--py-blue);
+            position: relative;
+            transform: scale(0.92) translateY(30px);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease, box-shadow 0.4s;
+            opacity: 0;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.9), 0 0 80px var(--py-blue);
+        }
+
+        .modal.hiding .modal-content {
+            transform: scale(0.92) translateY(30px);
+            opacity: 0;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px dashed var(--py-blue);
+            flex-wrap: wrap;
+            background: #0f0f0f;
+            z-index: 10;
+            padding-top: 0.5rem;
+        }
+
+        .back-arrow {
+            background: none;
+            border: 2px solid var(--py-blue);
+            color: var(--py-yellow);
+            font-size: 2.2rem;
+            cursor: pointer;
+            padding: 0 0.5rem;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(74, 158, 255, 0.3);
+        }
+
+        .back-arrow:hover {
+            background: var(--py-blue);
+            color: white;
+            transform: translateX(-8px) scale(1.15) rotate(-5deg);
+            border-color: var(--py-yellow);
+            box-shadow: 0 0 50px var(--py-blue);
+        }
+
+        .back-arrow:active {
+            transform: translateX(-4px) scale(0.95);
+        }
+
+        .modal-title {
+            color: var(--py-yellow);
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin: 0;
+            word-break: break-word;
+            text-shadow: 0 0 25px var(--py-yellow), 0 0 50px var(--py-blue);
+            transition: all 0.3s ease;
+        }
+
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+            animation: topicsAppear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes topicsAppear {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .topic-btn {
+            background: #1a1a1a;
+            border: 2px solid var(--py-blue);
+            color: #ddd;
+            padding: 1rem;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--py-dark-blue), 0 0 20px rgba(74, 158, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            animation: topicBtnAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            animation-delay: calc(var(--btn-index) * 0.05s);
+        }
+
+        @keyframes topicBtnAppear {
+            0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .topic-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 222, 92, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .topic-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .topic-btn:hover {
+            background: var(--py-blue);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 0 var(--py-dark-blue), 0 0 45px var(--py-blue);
+            color: white;
+            border-color: var(--py-yellow);
+        }
+
+        .topic-btn:active {
+            transform: translateY(1px) scale(0.98);
+            box-shadow: 0 2px 0 var(--py-dark-blue), 0 0 30px var(--py-blue);
+        }
+
+        /* панель с текстом - шелковые переходы */
+        .story-panel {
+            background: #1a1a1a;
+            border-left: 8px solid var(--py-yellow);
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-top: 2rem;
+            color: #e0e0e0;
+            font-size: 1rem;
+            line-height: 1.8;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 2px solid var(--py-blue);
+            box-shadow: 0 0 50px rgba(74, 158, 255, 0.3);
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            min-height: 250px;
+            width: 100%;
+            scroll-margin-top: 20px;
+        }
+
+        .story-panel:not(:empty) {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            animation: pythonGlow 3s infinite alternate;
+        }
+
+        @keyframes pythonGlow {
+            0% { border-color: var(--py-blue); box-shadow: 0 0 40px rgba(74, 158, 255, 0.4); }
+            100% { border-color: var(--py-yellow); box-shadow: 0 0 70px rgba(255, 222, 92, 0.5); }
+        }
+
+        .story-panel.hiding {
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+        }
+
+        /* Стили для всех HTML-тегов внутри story-panel */
+        .story-panel h1 {
+            color: var(--py-yellow);
+            font-size: 2.2rem;
+            margin: 1.5rem 0 1rem;
+            font-weight: 700;
+            text-shadow: 0 0 20px var(--py-yellow);
+            border-bottom: 2px solid var(--py-blue);
+            padding-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .story-panel h1:hover {
+            letter-spacing: 2px;
+        }
+
+        .story-panel h2 {
+            color: var(--py-yellow);
+            font-size: 1.8rem;
+            margin: 1.3rem 0 1rem;
+            font-weight: 700;
+            text-shadow: 0 0 15px var(--py-yellow);
+            border-left: 4px solid var(--py-blue);
+            padding-left: 1rem;
+            transition: all 0.3s;
+        }
+
+        .story-panel h2:hover {
+            border-left-width: 8px;
+            padding-left: 1.5rem;
+        }
+
+        .story-panel h3 {
+            color: var(--py-yellow);
+            font-size: 1.5rem;
+            margin: 1.2rem 0 0.8rem;
+            font-weight: 600;
+            text-shadow: 0 0 10px var(--py-yellow);
+        }
+
+        .story-panel h4 {
+            color: var(--py-blue);
+            font-size: 1.3rem;
+            margin: 1rem 0 0.5rem;
+            font-weight: 600;
+        }
+
+        .story-panel p {
+            margin-bottom: 1.2rem;
+            color: #e0e0e0;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+        }
+
+        .story-panel p:hover {
+            color: #ffffff;
+        }
+
+        .story-panel strong {
+            color: var(--py-yellow);
+            font-weight: 700;
+            text-shadow: 0 0 8px var(--py-yellow);
+        }
+
+        .story-panel em {
+            color: var(--py-blue);
+            font-style: italic;
+            text-shadow: 0 0 8px var(--py-blue);
+        }
+
+        .story-panel code {
+            background: #0f0f0f;
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95rem;
+            border: 1px solid var(--py-blue);
+            color: var(--py-yellow);
+            box-shadow: 0 0 10px rgba(74, 158, 255, 0.3);
+            transition: all 0.3s;
+        }
+
+        .story-panel code:hover {
+            background: #1f1f1f;
+            border-color: var(--py-yellow);
+            box-shadow: 0 0 20px var(--py-yellow);
+        }
+
+        .story-panel pre {
+            background: #0f0f0f;
+            padding: 1.5rem;
+            border-radius: 18px;
+            border: 2px solid var(--py-blue);
+            font-family: 'Fira Code', monospace;
+            white-space: pre-wrap;
+            margin: 1.5rem 0;
+            color: #b0b0b0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 1rem;
+            box-shadow: 0 0 30px rgba(74, 158, 255, 0.3);
+        }
+
+        .story-panel pre:hover {
+            border-color: var(--py-yellow);
+            transform: scale(1.02) translateY(-2px);
+            box-shadow: 0 0 50px var(--py-yellow);
+        }
+
+        .story-panel ul, .story-panel ol {
+            margin: 1rem 0 1rem 2.5rem;
+            color: #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .story-panel li {
+            margin: 0.5rem 0;
+            line-height: 1.7;
+            transition: all 0.3s;
+        }
+
+        .story-panel li:hover {
+            color: #ffffff;
+            transform: translateX(5px);
+        }
+
+        .story-panel a {
+            color: var(--py-yellow);
+            text-decoration: none;
+            border-bottom: 2px dotted var(--py-blue);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-weight: 500;
+        }
+
+        .story-panel a:hover {
+            color: white;
+            border-bottom-color: var(--py-yellow);
+            text-shadow: 0 0 15px var(--py-yellow);
+            letter-spacing: 0.5px;
+        }
+
+        .story-panel blockquote {
+            border-left: 4px solid var(--py-blue);
+            padding-left: 1.5rem;
+            margin: 1.5rem 0;
+            color: #b0b0b0;
+            font-style: italic;
+            transition: all 0.3s;
+        }
+
+        .story-panel blockquote:hover {
+            border-left-width: 8px;
+            color: #e0e0e0;
+        }
+
+        .story-panel table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            transition: all 0.3s;
+        }
+
+        .story-panel th {
+            background: var(--py-blue);
+            color: white;
+            padding: 0.8rem;
+            border: 1px solid var(--py-dark-blue);
+        }
+
+        .story-panel td {
+            padding: 0.8rem;
+            border: 1px solid var(--py-blue);
+            color: #ccc;
+            transition: all 0.3s;
+        }
+
+        .story-panel td:hover {
+            background: #2a2a2a;
+            color: white;
+        }
+
+        /* туторы с видео */
+        .tutors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .tutor-card {
+            background: var(--py-card-bg);
+            border: 2px solid var(--py-blue);
+            border-radius: 30px;
+            padding: 1.8rem 1.5rem;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            box-shadow: 0 15px 30px -10px black, 0 0 25px rgba(74, 158, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tutor-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 222, 92, 0.1), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            pointer-events: none;
+        }
+
+        .tutor-card:hover::before {
+            opacity: 1;
+        }
+
+        .tutor-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            border-color: var(--py-yellow);
+            box-shadow: 0 40px 50px -20px rgba(255, 222, 92, 0.5), 0 0 60px var(--py-yellow);
+        }
+
+        .tutor-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 2px dashed var(--py-blue);
+            padding-bottom: 0.8rem;
+        }
+
+        .tutor-icon {
+            font-size: 3rem;
+            filter: grayscale(0.3);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-shadow: 0 0 20px var(--py-blue);
+        }
+
+        .tutor-card:hover .tutor-icon {
+            filter: grayscale(0);
+            transform: scale(1.2) rotate(8deg);
+            text-shadow: 0 0 40px var(--py-yellow);
+        }
+
+        .tutor-name {
+            color: var(--py-yellow);
+            font-size: 1.3rem;
+            font-weight: 700;
+            transition: all 0.4s ease;
+            text-shadow: 0 0 15px var(--py-yellow);
+        }
+
+        .tutor-card:hover .tutor-name {
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 30px var(--py-yellow);
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 2px solid var(--py-blue);
+            transition: all 0.4s ease;
+            background: #0f0f0f;
+            margin: 0.5rem 0;
+        }
+
+        .tutor-card:hover .video-container {
+            border-color: var(--py-yellow);
+            box-shadow: 0 0 30px var(--py-yellow);
+            transform: scale(1.02);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .tutor-desc {
+            color: #ccc;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-top: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .tutor-card:hover .tutor-desc {
+            color: #ffffff;
+        }
+
+        .hidden-splash {
+            opacity: 0 !important;
+            visibility: hidden;
+            transition: opacity 0.8s ease, visibility 0s 0.8s;
+        }
+
+        /* яркое свечение за курсором */
+        .cursor-glow {
+            width: min(450px, 60vw);
+            height: min(450px, 60vw);
+            background: radial-gradient(circle at center, rgba(255, 222, 92, 0.25), rgba(74, 158, 255, 0.15) 50%, transparent 80%);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: soft-light;
+            transform: translate(-50%, -50%);
+            transition: all 0.2s ease;
+            filter: blur(15px);
+        }
+
+        /* адаптация */
+        @media (max-width: 768px) {
+            .course-row {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+            
+            .story-panel {
+                padding: 1.5rem;
+            }
+
+            .tutors-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .course-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .story-panel {
+                padding: 1.2rem;
+            }
+            
+            .story-panel h1 { font-size: 1.8rem; }
+            .story-panel h2 { font-size: 1.5rem; }
+
+            .tutor-header {
+                flex-wrap: wrap;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--py-blue);
+            border-radius: 10px;
+            box-shadow: 0 0 15px var(--py-blue);
+            transition: all 0.3s;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--py-yellow);
+            box-shadow: 0 0 25px var(--py-yellow);
+        }
+
+        .footer-note {
+            text-align: center;
+            color: var(--py-blue);
+            margin-top: 3rem;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            width: 100%;
+            padding: 1.5rem;
+            border-top: 2px dashed var(--py-blue);
+            text-shadow: 0 0 15px var(--py-blue);
+            transition: all 0.4s ease;
+        }
+
+        .footer-note:hover {
+            color: var(--py-yellow);
+            letter-spacing: 4px;
+            text-shadow: 0 0 30px var(--py-yellow);
+            border-top-color: var(--py-yellow);
+        }
+    </style>
+</head>
+<body>
+    <div class="splash-screen" id="splash">
+        <div class="splash-content">
+            <div class="loader"></div>
+            <div class="splash-title">PYTHON</div>
+        </div>
+    </div>
+
+    <!-- Навигация -->
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="courses">📚 Курсы</button>
+        <button class="nav-tab" data-tab="tutors">🎓 Туторы</button>
+    </div>
+
+    <!-- Контент курсов -->
+    <div class="tab-content active" id="courses-tab">
+        <div class="courses-container" id="mainContent"></div>
+    </div>
+
+    <!-- Контент туторов с видео -->
+    <div class="tab-content" id="tutors-tab">
+        <div class="tutors-grid" id="tutorsContainer"></div>
+    </div>
+
+    <div class="cursor-glow" id="glow"></div>
+
+    <!-- Модальное окно -->
+    <div class="modal" id="courseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="back-arrow" id="modalBackBtn" title="Назад к темам">←</button>
+                <h2 class="modal-title" id="modalTitle">Название курса</h2>
+            </div>
+            <div class="topics-grid" id="topicsContainer"></div>
+            <div class="story-panel" id="storyPanel"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ════════════════════════════════════════════════════════════════
+            // ██ ВАШИ КУРСЫ (ВСЕ СОХРАНЕНЫ) ██
+            // ════════════════════════════════════════════════════════════════
+
+            const coursesData = [
+                { 
+                    name: 'курс по Python',
+                    topics: [
+                        { 
+                            title: 'начало Python',
+                            story: `
+                                <h2>🐍 Python — начало</h2>
+                                <p><strong>Python</strong> создан <em>Гвидо ван Россумом</em> в 1991 году. Название происходит от британского комедийного шоу "Монти Пайтон".</p>
+                                
+                                <h3>🔹 Особенности:</h3>
+                                <ul>
+                                    <li>простой синтаксис</li>
+                                    <li>динамическая типизация</li>
+                                    <li>автоматическое управление памятью</li>
+                                </ul>
+                                
+                                <h3>📝 Пример:</h3>
+                                <pre><code>print("Hello, World!")
+# это комментарий
+name = input("Введите имя: ")
+print(f"Привет, {name}!")</code></pre>
+                                
+                                <p>Больше информации на <a href="#">официальном сайте</a></p>
+                            `
+                        },
+                        { 
+                            title: 'первый консольный проект',
+                            story: `
+                                <h2>🎯 Первый проект</h2>
+                                <p>Создайте файл <code>main.py</code> и напишите:</p>
+                                <pre><code>def main():
+    print("Добро пожаловать в мир Python!")
+    
+if __name__ == "__main__":
+    main()</code></pre>
+                                <p>Запустите командой: <code>python main.py</code></p>
+                            `
+                        },
+                        { 
+                            title: '1. Вывод данных (на экран)',
+                            story: `<h2>Самая первая команда, которую изучают.</h2>
+<pre>print("Привет, мир!")          # Текст (строку)
+print(5 + 3)                    # Результат выражения
+print("Ответ:", 42)             # Несколько аргументов</pre>
+                                `
+                        },
+
+                        { 
+                            title: '2. Ввод данных (от пользователя)',
+                            story: `<pre>name = input("Как тебя зовут? ")      # Всегда возвращает строку (текст)
+age = int(input("Сколько лет? "))     # Преобразуем строку в число</pre>
+                                
+                            `
+                        },
+                        { 
+                            title: '3. Переменные и типы данных',
+                            story: `<pre>name = "Анна"           # Строка (str)
+age = 25                # Целое число (int)
+height = 1.75           # Число с плавающей точкой (float)
+is_student = True       # Логическое значение (bool), может быть False</pre>
+                                `
+                        },
+{ 
+                            title: '4. Условные операторы (if/else)',
+                            story: `<pre>if age >= 18:
+    print("Ты взрослый")
+elif age >= 13:
+    print("Ты подросток")
+else:
+    print("Ты ребенок")</pre>
+                                
+                            `
+                        },
+{ 
+                            title: '5. Циклы',
+                            story: `<h2>Цикл for (чаще всего используется для перебора коллекций или повторений)</h2>
+<pre># Повторить 5 раз
+for i in range(5):
+    print("Раз:", i)
+
+# Перебрать список
+fruits = ["яблоко", "банан", "апельсин"]
+for fruit in fruits:
+    print(fruit)</pre>
+<h3>Цикл while (выполняется, пока условие верно)</h3>
+<pre>count = 0
+while count < 3:
+    print("Пока счетчик меньше 3")
+    count += 1   # Увеличиваем на 1, иначе цикл бесконечен</pre>
+                                
+                            `
+                        },
+{ 
+                            title: '6. Списки (массивы)',
+                            story: `<pre>my_list = [1, 2, 3, "четыре"]          # Создание
+my_list.append(5)                       # Добавить в конец
+item = my_list[0]                        # Взять первый элемент (индексация с 0)
+my_list.remove(2)                        # Удалить элемент
+length = len(my_list)                     # Длина списка</pre>
+                                
+                            `
+                        },
+{ 
+                            title: '7. Словари (ключ - значение)',
+                            story: `<pre>person = {
+    "name": "Иван",
+    "age": 30,
+    "city": "Москва"
+}
+name = person["name"]                     # Получить значение по ключу
+person["job"] = "Программист"              # Добавить новую пару</pre>
+                                
+                            `
+                        },
+
+{ 
+                            title: '8. Функции',
+                            story: `<pre>def greet(name):
+    """Это документация (docstring), описывающая функцию"""
+    return f"Привет, {name}!"
+
+# Вызов функции
+message = greet("Максим")
+print(message)</pre>
+                                
+                            `
+                        },
+{ 
+                            title: '9. Работа с файлами',
+                            story: `<pre># Запись в файл
+with open("file.txt", "w", encoding="utf-8") as file:
+    file.write("Текст для записи")
+
+# Чтение из файла
+with open("file.txt", "r", encoding="utf-8") as file:
+    content = file.read()
+    print(content)</pre>
+<h3>(Конструкция with гарантирует, что файл закроется автоматически)</h3>
+                                
+                            `
+                        },
+{ 
+                            title: '10. Импорт библиотек (модулей)',
+                            story: `<pre>import math                    # Импорт всей библиотеки
+print(math.sqrt(25))            # Квадратный корень (5.0)
+
+import random                   # Случайные числа
+print(random.randint(1, 10))    # Случайное число от 1 до 10
+
+from datetime import date       # Импорт конкретной функции
+print(date.today())</pre>
+                                
+                            `
+                        },
+{ 
+                            title: '11. Исключения (обработка ошибок)',
+                            story: `<pre>try:
+    number = int(input("Введи число: "))
+    print(100 / number)
+except ValueError:
+    print("Это не число!")
+except ZeroDivisionError:
+    print("На ноль делить нельзя")</pre>
+                                
+                            `
+                        },
+{ 
+                            title: '🐢 Turtle (графика, черепашка)',
+                            story: `<pre>import turtle
+
+# Создание и настройка
+t = turtle.Turtle()           # Создать черепашку
+s = turtle.Screen()            # Создать экран
+s.title("Заголовок окна")      # Заголовок окна
+s.bgcolor("blue")              # Цвет фона
+
+# Движение черепашки
+t.forward(100)                 # Вперед на 100 пикселей
+t.backward(50)                  # Назад на 50
+t.right(90)                     # Повернуть направо на 90 градусов
+t.left(45)                      # Повернуть налево на 45 градусов
+t.goto(100, 100)                # Перейти в точку (x, y)
+t.setx(50)                      # Установить x координату
+t.sety(50)                      # Установить y координату
+t.home()                         # Вернуться в центр (0, 0)
+t.circle(50)                     # Нарисовать круг радиусом 50
+t.dot(20)                        # Поставить точку размером 20
+
+# Управление пером
+t.penup()                        # Поднять перо (не рисовать)
+t.pendown()                      # Опустить перо (рисовать)
+t.pensize(5)                      # Толщина линии
+t.pencolor("red")                 # Цвет пера
+t.color("green")                  # Цвет пера и заливки
+t.fillcolor("yellow")              # Цвет заливки
+t.begin_fill()                     # Начать заливку
+t.end_fill()                       # Закончить заливку
+t.clear()                          # Очистить рисунок
+t.reset()                          # Сбросить все настройки
+
+# Свойства
+t.speed(10)                        # Скорость (1-10, 0 - максимальная)
+t.hideturtle()                      # Спрятать черепашку
+t.showturtle()                      # Показать черепашку
+t.isvisible()                       # Проверить, видна ли
+t.position()                        # Получить текущую позицию
+t.heading()                          # Получить текущий угол
+
+# Завершение
+turtle.done()                       # Оставить окно открытым
+turtle.bye()                         # Закрыть окно</pre>
+                                
+                            `
+                        },
+{ 
+                            title: '🖼️ Tkinter (GUI - графический интерфейс)',
+                            story: `<h2>Основное окно</h2>
+<pre>import tkinter as tk
+from tkinter import messagebox, filedialog
+
+# Создание окна
+root = tk.Tk()                       # Главное окно
+root.title("Мое приложение")          # Заголовок
+root.geometry("500x300")              # Размер (ширина x высота)
+root.resizable(True, False)           # Можно менять размер (ширина, высота)
+root.configure(bg="gray")              # Цвет фона
+root.iconbitmap("icon.ico")            # Иконка
+
+# Виджеты (элементы)
+# --- Кнопка ---
+btn = tk.Button(root, text="Нажми меня", command=lambda: print("Клик"))
+btn.pack()                              # Разместить
+
+# --- Метка (текст) ---
+label = tk.Label(root, text="Привет!", font=("Arial", 14), fg="red")
+label.pack()
+
+# --- Поле ввода ---
+entry = tk.Entry(root, width=30)
+entry.pack()
+entry.get()                             # Получить текст
+entry.delete(0, tk.END)                  # Очистить поле
+entry.insert(0, "Текст по умолчанию")     # Вставить текст
+
+# --- Текстовое поле (многострочное) ---
+text = tk.Text(root, height=5, width=40)
+text.pack()
+text.get("1.0", tk.END)                  # Получить текст (с 1 строки, 0 символа)
+text.insert("1.0", "Начальный текст")     # Вставить текст
+
+# --- Флажок (Checkbox) ---
+var = tk.IntVar()
+check = tk.Checkbutton(root, text="Согласен", variable=var)
+check.pack()
+var.get()                                # Получить значение (0 или 1)
+
+# --- Переключатель (Radiobutton) ---
+radio_var = tk.StringVar()
+radio1 = tk.Radiobutton(root, text="Пункт 1", variable=radio_var, value="1")
+radio2 = tk.Radiobutton(root, text="Пункт 2", variable=radio_var, value="2")
+radio1.pack()
+radio2.pack()
+
+# --- Список (Listbox) ---
+listbox = tk.Listbox(root)
+listbox.insert(1, "Элемент 1")
+listbox.insert(2, "Элемент 2")
+listbox.pack()
+listbox.get(tk.ACTIVE)                   # Получить выбранный элемент
+
+# --- Выпадающий список (Combobox) ---
+from tkinter import ttk
+combo = ttk.Combobox(root, values=["Опция 1", "Опция 2", "Опция 3"])
+combo.pack()
+combo.get()                               # Получить выбранное
+
+# --- Рамка (Frame) ---
+frame = tk.Frame(root, bg="white", bd=5)
+frame.pack()
+
+# --- Изображение ---
+from PIL import Image, ImageTk           # Нужно установить: pip install pillow
+img = Image.open("image.jpg")
+photo = ImageTk.PhotoImage(img)
+img_label = tk.Label(root, image=photo)
+img_label.pack()
+
+# Геометрия (размещение)
+widget.pack()                              # Автоматическое размещение
+widget.pack(side="left", padx=10, pady=5)   # Слева, с отступами
+widget.pack(fill="x", expand=True)          # Растянуть по горизонтали
+
+widget.grid(row=0, column=1, padx=5)        # Сетка (таблица)
+widget.place(x=100, y=50)                    # Точное позиционирование
+
+# Диалоговые окна
+messagebox.showinfo("Заголовок", "Сообщение")
+messagebox.showwarning("Внимание", "Предупреждение")
+messagebox.showerror("Ошибка", "Что-то пошло не так")
+messagebox.askyesno("Вопрос", "Вы согласны?")
+
+filepath = filedialog.askopenfilename()      # Выбрать файл
+folder = filedialog.askdirectory()           # Выбрать папку
+save_as = filedialog.asksaveasfilename()     # Сохранить как
+
+# Запуск приложения
+root.mainloop()                              # Запустить главный цикл</pre>
+                                
+                            `
+                        },
+{ 
+                            title: '📦 Import (импорт модулей)',
+                            story: `<h2>Способы импорта</h2>
+<pre># Основные способы
+import math                                   # Импорт всего модуля
+import math as m                              # Импорт с псевдонимом
+from math import sqrt                         # Импорт конкретной функции
+from math import *                             # Импорт всего (не рекомендуется)
+from math import sqrt as square_root           # Импорт с переименованием
+
+# Примеры использования
+import math
+print(math.pi)                                 # 3.14159
+print(math.sqrt(16))                            # 4.0
+
+from math import pi, sin
+print(pi)                                        # 3.14159
+print(sin(0))                                     # 0.0
+
+# Популярные встроенные модули
+import os                                        # Работа с ОС
+import sys                                       # Системные параметры
+import json                                      # Работа с JSON
+import random                                    # Случайные числа
+import datetime                                  # Дата и время
+import re                                         # Регулярные выражения
+import collections                                # Дополнительные коллекции
+import itertools                                   # Итераторы
+import functools                                   # Функциональное программирование
+import argparse                                    # Парсинг аргументов командной строки
+import logging                                     # Логирование
+import unittest                                    # Тестирование
+
+# Работа с путями
+import os
+os.getcwd()                                        # Текущая директория
+os.listdir(".")                                    # Список файлов в папке
+os.path.join("folder", "file.txt")                 # Собрать путь
+os.path.exists("file.txt")                         # Проверить существование
+
+# Системная информация
+import sys
+sys.version                                        # Версия Python
+sys.path                                           # Пути поиска модулей
+sys.argv                                           # Аргументы командной строки
+sys.exit(0)                                        # Выход из программы
+
+# Установка внешних модулей (в терминале)
+# pip install requests
+# pip install numpy
+# pip install pandas
+# pip install flask</pre>
+                                
+                            `
+                        },
+{ 
+                            title: '⏰ Time (время)',
+                            story: `<pre>import time
+import datetime
+
+# time - базовые функции
+time.time()                                      # Текущее время в секундах (timestamp)
+time.sleep(2)                                     # Пауза на 2 секунды
+time.ctime()                                       # Текущее время в читаемом формате
+time.localtime()                                   # Текущее локальное время (struct_time)
+time.gmtime()                                       # Текущее UTC время
+
+# Форматирование времени
+t = time.localtime()
+formatted = time.strftime("%Y-%m-%d %H:%M:%S", t)  # 2026-02-23 15:30:45
+print(formatted)
+
+# Парсинг строки в время
+time_str = "2026-02-23 15:30:00"
+parsed = time.strptime(time_str, "%Y-%m-%d %H:%M:%S")
+
+# datetime - более удобный модуль
+from datetime import datetime, date, timedelta
+
+now = datetime.now()                               # Текущие дата и время
+today = date.today()                               # Текущая дата
+
+# Создание даты
+d = datetime(2026, 2, 23, 15, 30, 0)                # 2026-02-23 15:30:00
+
+# Форматирование
+now.strftime("%d.%m.%Y %H:%M")                      # 23.02.2026 15:30
+
+# Арифметика с датами
+tomorrow = today + timedelta(days=1)                # Завтра
+yesterday = today - timedelta(days=1)                # Вчера
+next_week = today + timedelta(weeks=1)               # Через неделю
+delta = tomorrow - today                              # Разница в днях
+
+# Сравнение дат
+if now > datetime(2026, 1, 1):
+    print("Уже 2026 год")
+
+# Измерение времени выполнения
+start = time.time()
+# какой-то код
+end = time.time()
+print(f"Время выполнения: {end - start} секунд")
+
+# Таймер с time.perf_counter() (точнее)
+start = time.perf_counter()
+# код
+end = time.perf_counter()
+print(f"Точное время: {end - start} секунд")</pre>
+                                
+                            `
+                        },
+{ 
+                            title: 'Спецификаторы формата времени (strftime)',
+                            story: `
+<li>Код	Значение	Пример</li>
+<li>%Y	Год (4 цифры)	2026</li>
+<li>%y	Год (2 цифры)	26</li>
+<li>%m	Месяц (01-12)	02</li>
+<li>%d	День (01-31)	23</li>
+<li>%H	Час (00-23)	15</li>
+<li>%M	Минуты (00-59)	30</li>
+<li>%S	Секунды (00-59)	45</li>
+<li>%A	День недели	Monday</li>
+<li>%B	Месяц	February</li>
+                                    
+                            `
+                        },
+{ 
+                            title: 'Примеры комбинирования всех библиотек',
+                            story: `<pre>import turtle
+import tkinter as tk
+from tkinter import messagebox
+import time
+from datetime import datetime
+
+# Создаем окно tkinter
+root = tk.Tk()
+root.title("Моя программа")
+
+def draw_turtle():
+    # Создаем черепашку
+    t = turtle.Turtle()
+    t.speed(1)
+    t.forward(100)
+    t.right(90)
+    t.forward(100)
+    
+    # Ждем 2 секунды
+    time.sleep(2)
+    
+    # Показываем текущее время
+    now = datetime.now()
+    messagebox.showinfo("Время", f"Сейчас {now.strftime('%H:%M:%S')}")
+
+# Кнопка для запуска
+btn = tk.Button(root, text="Нарисовать", command=draw_turtle)
+btn.pack(pady=20)
+
+root.mainloop()</pre>
+                                
+                            `
+                        },
+{ 
+                            title: '12. Классы (ООП - объектно-ориентированное программирование)',
+                            story: `<pre>class Dog:
+    def __init__(self, name):   # Конструктор (магический метод)
+        self.name = name         # Свойство объекта
+
+    def bark(self):              # Метод объекта
+        print(f"{self.name} says Гав!")
+
+my_dog = Dog("Бобик")
+my_dog.bark()</pre>
+                                
+                            `
+                        },
+                        { 
+                            title: 'Классы и ООП',
+                            story: `
+                                <h2>🏛️ Объектно-ориентированное программирование</h2>
+                                <pre><code>class Dog:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+    
+    def bark(self):
+        return f"{self.name} says Woof!"
+    
+    def get_info(self):
+        return f"Собака {self.name}, возраст: {self.age} лет"
+
+# создаем объект
+my_dog = Dog("Рекс", 3)
+print(my_dog.bark())
+print(my_dog.get_info())</code></pre>
+                            `
+                        }
+                    ]
+                },
+                { 
+                    name: 'курс по C++',
+                    topics: [
+                        { 
+                            title: 'Старт C++',
+                            story: `
+                                <h2>⚡ Введение в C++</h2>
+                                <p><strong>C++</strong> создан <em>Бьёрном Страуструпом</em> в 1985 году как расширение языка C с классами.</p>
+                                
+                                <h3>Особенности:</h3>
+                                <ul>
+                                    <li>компилируемый</li>
+                                    <li>объектно-ориентированный</li>
+                                    <li>высокая производительность</li>
+                                </ul>
+                            `
+                        },
+                        { 
+                            title: 'Переменные и типы',
+                            story: `
+                                <h2>📊 Типы данных в C++</h2>
+                                <p>Статическая типизация:</p>
+                                <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int x = 10;
+    double pi = 3.14159;
+    char letter = 'A';
+    bool flag = true;
+    
+    cout &lt;&lt; "x = " &lt;&lt; x &lt;&lt; endl;
+    cout &lt;&lt; "pi = " &lt;&lt; pi &lt;&lt; endl;
+    cout &lt;&lt; "letter = " &lt;&lt; letter &lt;&lt; endl;
+    cout &lt;&lt; "flag = " &lt;&lt; flag &lt;&lt; endl;
+    
+    return 0;
+}</code></pre>
+                            `
+                        },
+                        { 
+                            title: 'Функции',
+                            story: '<pre>#include &lt;iostream&gt;\nint add(int a, int b) {\n    return a + b;\n}</pre>' 
+                        },
+                        { 
+                            title: 'Классы',
+                            story: '<pre>class Dog {\npublic:\n    void bark() {\n        std::cout &lt;&lt; "Woof!";\n    }\n};</pre>' 
+                        }
+                    ]
+                },
+                { 
+                    name: 'курс по C#',
+                    topics: [
+                        { title: 'Старт C#', story: '<p>C# разработан Microsoft в 2000 году как часть платформы .NET. Синтаксис похож на C++ и Java.</p>' },
+                        { title: 'Основы синтаксиса', story: '<pre>using System;\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello, C#");\n    }\n}</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по CSS',
+                    topics: [
+                        { title: 'Старт CSS', story: '<p>CSS (Cascading Style Sheets) — язык стилей, созданный в 1996 году для визуального оформления веб-страниц.</p>' },
+                        { title: 'Селекторы', story: '<pre>/* селектор элемента */\np { color: red; }\n\n/* класс */\n.my-class { font-size: 16px; }\n\n/* ID */\n#unique { background: black; }</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по Pip',
+                    topics: [
+                        { title: 'Старт Pip', story: '<p>Pip — менеджер пакетов для Python. Впервые появился в 2008 году. Позволяет устанавливать библиотеки из PyPI.</p>' },
+                        { title: 'Основные команды', story: '<pre>pip install requests\npip freeze &gt; requirements.txt\npip uninstall django\npip list</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по Git',
+                    topics: [
+                        { title: 'Старт Git', story: '<p>Git создан Линусом Торвальдсом в 2005 году для разработки ядра Linux. Распределенная система контроля версий.</p>' },
+                        { title: 'Основные команды', story: '<pre>git init\ngit add .\ngit commit -m "message"\ngit push origin main\ngit pull</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по HTML',
+                    topics: [
+                        { title: 'Старт HTML', story: '<p>HTML (HyperText Markup Language) — язык разметки, созданный Тимом Бернерсом-Ли в 1991 году. Основа веб-страниц.</p>' },
+                        { title: 'Базовая структура', story: '<pre>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;title&gt;Страница&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n    &lt;h1&gt;Заголовок&lt;/h1&gt;\n&lt;/body&gt;\n&lt;/html&gt;</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по JavaScript',
+                    topics: [
+                        { title: 'Старт JavaScript', story: '<p>JavaScript создан Бренданом Айком в 1995 году за 10 дней. Язык живого веба, работает в браузере и на сервере.</p>' },
+                        { title: 'Переменные и функции', story: '<pre>let x = 10;\nconst PI = 3.14;\n\nfunction greet(name) {\n    return `Hello, ${name}`;\n}</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по Java',
+                    topics: [
+                        { title: 'Старт Java', story: '<p>Java создана Sun Microsystems (Джеймс Гослинг) в 1995 году. Работает на JVM, девиз "Write Once, Run Anywhere".</p>' },
+                        { title: 'Hello World', story: '<pre>public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, Java");\n    }\n}</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по Flask',
+                    topics: [
+                        { title: 'Старт Flask', story: '<p>Flask — микрофреймворк для Python, созданный Армином Ронахером в 2010 году. Простой, гибкий, отлично подходит для малых проектов.</p>' },
+                        { title: 'Минимальное приложение', story: '<pre>from flask import Flask\napp = Flask(__name__)\n\n@app.route("/")\ndef home():\n    return "Hello, Flask!"\n\nif __name__ == "__main__":\n    app.run()</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по Django',
+                    topics: [
+                        { title: 'Старт Django', story: '<p>Django — высокоуровневый Python веб-фреймворк, созданный в 2005 году. Принцип "все включено", админ-панель, ORM.</p>' },
+                        { title: 'Создание проекта', story: '<pre>django-admin startproject myproject\npython manage.py runserver\npython manage.py startapp myapp</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по Pygame',
+                    topics: [
+                        { title: 'Старт Pygame', story: '<p>Pygame — набор модулей для создания игр на Python. Основан на SDL. Позволяет работать с графикой, звуком, событиями.</p>' },
+                        { title: 'Основа игры', story: '<pre>import pygame\npygame.init()\nscreen = pygame.display.set_mode((800, 600))\nclock = pygame.time.Clock()\n\nrunning = True\nwhile running:\n    for event in pygame.event.get():\n        if event.type == pygame.QUIT:\n            running = False\n    pygame.display.flip()\n    clock.tick(60)\npygame.quit()</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по C',
+                    topics: [
+                        { title: 'Старт C', story: '<p>C создана Деннисом Ритчи в 1972 году для разработки UNIX. Повлияла на множество языков. Низкоуровневый, быстрый.</p>' },
+                        { title: 'Hello World', story: '<pre>#include &lt;stdio.h&gt;\nint main() {\n    printf("Hello, World!\\n");\n    return 0;\n}</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по Drogon',
+                    topics: [
+                        { title: 'Старт Drogon', story: '<p>Drogon — асинхронный C++ веб-фреймворк. Быстрый, поддерживает HTTP/WebSocket, базы данных.</p>' },
+                        { title: 'Минимальный сервер', story: '<pre>#include &lt;drogon/drogon.h&gt;\nint main() {\n    drogon::app().registerHandler("/",\n        [](const drogon::HttpRequestPtr&amp; req,\n           std::function&lt;void (const drogon::HttpResponsePtr&amp;)&gt;&amp;&amp; callback) {\n            auto resp = drogon::HttpResponse::newHttpResponse();\n            resp-&gt;setBody("Hello, Drogon");\n            callback(resp);\n        });\n    drogon::app().run();\n}</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по API',
+                    topics: [
+                        { title: 'Старт API', story: '<p>API (Application Programming Interface) — набор правил для взаимодействия программ. REST, GraphQL, SOAP.</p>' },
+                        { title: 'REST пример', story: '<pre>GET /api/users\nPOST /api/users\n{\n    "name": "John",\n    "email": "john@example.com"\n}</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по SQL',
+                    topics: [
+                        { title: 'Старт SQL', story: '<p>SQL (Structured Query Language) — язык для работы с реляционными базами данных. Разработан в 1970-х IBM.</p>' },
+                        { title: 'Основные запросы', story: '<pre>SELECT * FROM users WHERE age &gt; 18;\nINSERT INTO users (name, email) VALUES ("John", "john@example.com");\nUPDATE users SET age = 25 WHERE id = 1;\nDELETE FROM users WHERE id = 1;</pre>' }
+                    ]
+                },
+                { 
+                    name: 'курс по Node.js',
+                    topics: [
+                        { title: 'Старт Node.js', story: '<p>Node.js создан Райаном Далом в 2009 году. Выполняет JavaScript на сервере, событийно-ориентированный, неблокирующий I/O.</p>' },
+                        { title: 'HTTP сервер', story: '<pre>const http = require("http");\nconst server = http.createServer((req, res) =&gt; {\n    res.end("Hello, Node.js!");\n});\nserver.listen(3000);</pre>' }
+                    ]
+                }
+            ];
+
+            // ════════════════════════════════════════════════════════════════
+            // ██ ТУТОРЫ З ВІДЕО - ВСТАВЛЯЙ ПОВНІ ПОСИЛАННЯ НА YOUTUBE ██
+            // ════════════════════════════════════════════════════════════════
+            // Можна вставляти будь-які посилання:
+            // https://www.youtube.com/watch?v=ID
+            // https://youtu.be/ID
+            // https://www.youtube.com/embed/ID
+            
+            const tutorsData = [
+                { 
+                    icon: '🔍', 
+                    name: 'как опубликовать свой index.html файл на github', 
+                    videoUrl: 'https://youtu.be/QuxDyjLZXBM?si=7BER74esU8JPNvhd', // ТУТ ВСТАВ СВОЄ ПОСИЛАННЯ
+                    description: 'видео для тех кто не шарит'
+                },
+                { 
+                    icon: '🔍', 
+                    name: 'как пользоваться VSCode 2026', 
+                    videoUrl: 'https://youtu.be/HegUsRKJzHY?si=eTFwgvnPap62jJqo', // ТУТ ВСТАВ СВОЄ ПОСИЛАННЯ
+                    description: 'там все новое'
+                },
+                { 
+                    icon: '🔍', 
+                    name: 'как пользоваться папками и файлами', 
+                    videoUrl: 'https://youtu.be/FRWaqgEfweg?si=44obDlKJr2Eu9zsG', // ТУТ ВСТАВ СВОЄ ПОСИЛАННЯ
+                    description: 'для тех кто не знает что такое расширение'
+                },
+                { 
+                    icon: '🔍', 
+                    name: 'как скачать Python', 
+                    videoUrl: 'https://youtu.be/tmFKW_TEsmU?si=oJ-U9BDNtzOV-vdF', // ТУТ ВСТАВ СВОЄ ПОСИЛАННЯ
+                    description: 'с официального сайта!!!'
+                },
+                { 
+                    icon: '🔍', 
+                    name: 'скоро', 
+                    videoUrl: 'https://youtu.be/dQw4w9WgXcQ', // ТУТ ВСТАВ СВОЄ ПОСИЛАННЯ
+                    description: 'скоро'
+                },
+                { 
+                    icon: '🔍', 
+                    name: 'скоро', 
+                    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', // ТУТ ВСТАВ СВОЄ ПОСИЛАННЯ
+                    description: 'скоро'
+                }
+            ];
+
+            // Функція для отримання ID відео з різних типів посилань
+            function getVideoIdFromUrl(url) {
+                // Для посилань типу https://www.youtube.com/watch?v=ID
+                let match = url.match(/[?&]v=([^&]+)/);
+                if (match) return match[1];
+                
+                // Для посилань типу https://youtu.be/ID
+                match = url.match(/youtu\.be\/([^?&]+)/);
+                if (match) return match[1];
+                
+                // Для посилань типу https://www.youtube.com/embed/ID
+                match = url.match(/embed\/([^?&]+)/);
+                if (match) return match[1];
+                
+                // Якщо нічого не знайдено, повертаємо оригінальний URL (можливо, це вже ID)
+                return url;
+            }
+
+            // ════════════════════════════════════════════════════════════════
+            // ██ КОД - ТІЛЬКИ ЛОГІКА, НІЧОГО НЕ ЗМІНЮЙ ТУТ ██
+            // ════════════════════════════════════════════════════════════════
+
+            const modal = document.getElementById('courseModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const topicsContainer = document.getElementById('topicsContainer');
+            const storyPanel = document.getElementById('storyPanel');
+            const backBtn = document.getElementById('modalBackBtn');
+            const tabs = document.querySelectorAll('.nav-tab');
+            const coursesTab = document.getElementById('courses-tab');
+            const tutorsTab = document.getElementById('tutors-tab');
+            const tutorsContainer = document.getElementById('tutorsContainer');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    if (tab.dataset.tab === 'courses') {
+                        coursesTab.classList.add('active');
+                        tutorsTab.classList.remove('active');
+                    } else {
+                        tutorsTab.classList.add('active');
+                        coursesTab.classList.remove('active');
+                    }
+                });
+            });
+
+            function openModal(course) {
+                modalTitle.textContent = course.name;
+                topicsContainer.innerHTML = '';
+                storyPanel.innerHTML = '';
+                
+                course.topics.forEach((topic, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'topic-btn';
+                    btn.textContent = topic.title;
+                    // Додаємо індекс для анімації появи
+                    btn.style.setProperty('--btn-index', index);
+                    btn.addEventListener('click', () => {
+                        storyPanel.classList.remove('hiding');
+                        storyPanel.style.opacity = '0';
+                        setTimeout(() => {
+                            storyPanel.innerHTML = `
+                                <h3>${topic.title}</h3>
+                                ${topic.story}
+                            `;
+                            storyPanel.style.opacity = '1';
+                            
+                            // Плавний скрол до панелі з текстом
+                            setTimeout(() => {
+                                storyPanel.scrollIntoView({ 
+                                    behavior: 'smooth', 
+                                    block: 'start',
+                                    inline: 'nearest'
+                                });
+                            }, 100);
+                        }, 50);
+                    });
+                    topicsContainer.appendChild(btn);
+                });
+
+                modal.classList.add('show');
+                modal.classList.remove('hiding');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                modal.classList.add('hiding');
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    modal.classList.remove('hiding');
+                    document.body.style.overflow = '';
+                    storyPanel.innerHTML = '';
+                }, 500);
+            }
+
+            backBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (storyPanel.innerHTML) {
+                    storyPanel.classList.add('hiding');
+                    storyPanel.style.opacity = '0';
+                    setTimeout(() => {
+                        storyPanel.innerHTML = '';
+                        storyPanel.classList.remove('hiding');
+                    }, 400);
+                } else {
+                    closeModal();
+                }
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            function renderCourses() {
+                const container = document.getElementById('mainContent');
+                container.innerHTML = '';
+                for (let i = 0; i < coursesData.length; i += 3) {
+                    const row = document.createElement('div');
+                    row.className = 'course-row';
+                    for (let j = 0; j < 3; j++) {
+                        const index = i + j;
+                        if (index >= coursesData.length) break;
+                        const course = coursesData[index];
+                        const card = document.createElement('div');
+                        card.className = 'course-card';
+                        // Додаємо затримку для анімації кожної картки
+                        card.style.animationDelay = `${index * 0.1}s`;
+                        const title = document.createElement('div');
+                        title.className = 'course-title';
+                        title.textContent = course.name;
+                        card.appendChild(title);
+                        card.addEventListener('click', () => openModal(course));
+                        row.appendChild(card);
+                    }
+                    container.appendChild(row);
+                }
+            }
+
+            function renderTutors() {
+                tutorsContainer.innerHTML = '';
+                tutorsData.forEach(tutor => {
+                    const card = document.createElement('div');
+                    card.className = 'tutor-card';
+                    
+                    // Отримуємо ID відео з посилання
+                    const videoId = getVideoIdFromUrl(tutor.videoUrl);
+                    
+                    // Створюємо структуру з відео
+                    card.innerHTML = `
+                        <div class="tutor-header">
+                            <div class="tutor-icon">${tutor.icon}</div>
+                            <div class="tutor-name">${tutor.name}</div>
+                        </div>
+                        <div class="video-container">
+                            <iframe 
+                                src="https://www.youtube.com/embed/${videoId}" 
+                                title="YouTube video player" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="tutor-desc">${tutor.description}</div>
+                    `;
+                    
+                    // При кліку на картку відкриваємо відео в новій вкладці (опціонально)
+                    card.addEventListener('click', (e) => {
+                        // Якщо клікнули не на iframe, відкриваємо відео на YouTube
+                        if (!e.target.closest('iframe')) {
+                            window.open(tutor.videoUrl, '_blank');
+                        }
+                    });
+                    
+                    tutorsContainer.appendChild(card);
+                });
+            }
+
+            const splash = document.getElementById('splash');
+            setTimeout(() => splash.classList.add('hidden-splash'), 1000);
+
+            renderCourses();
+            renderTutors();
+
+            const glow = document.getElementById('glow');
+            document.addEventListener('mousemove', (e) => {
+                glow.style.left = e.clientX + 'px';
+                glow.style.top = e.clientY + 'px';
+            });
+
+            const footerNote = document.createElement('div');
+            footerNote.className = 'footer-note';
+            footerNote.innerHTML = '✦ бот сделан Арсєнієм ∙ удачи в теме IT ∙ спасибо всем ✦';
+            document.body.appendChild(footerNote);
+        })();
+    </script>
+</body>
+</html>
